@@ -7,29 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		04BFB0622BA8957300754C03 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BFB0612BA8957300754C03 /* AppDelegate.swift */; };
-		04BFB0642BA8957300754C03 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BFB0632BA8957300754C03 /* SceneDelegate.swift */; };
-		04BFB0662BA8957300754C03 /* DigimonDetailVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BFB0652BA8957300754C03 /* DigimonDetailVC.swift */; };
-		04BFB0692BA8957300754C03 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 04BFB0672BA8957300754C03 /* Main.storyboard */; };
 		04BFB06B2BA8957500754C03 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 04BFB06A2BA8957500754C03 /* Assets.xcassets */; };
 		04BFB06E2BA8957500754C03 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 04BFB06C2BA8957500754C03 /* LaunchScreen.storyboard */; };
 		04BFB0762BA89CE900754C03 /* File.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BFB0752BA89CE900754C03 /* File.swift */; };
-		04BFB0782BAB3C5700754C03 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BFB0772BAB3C5700754C03 /* Extensions.swift */; };
-		04BFB07A2BAB443E00754C03 /* DigiListVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BFB0792BAB443E00754C03 /* DigiListVC.swift */; };
+		D16100102F1A000000754C03 /* DigimonApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100002F1A000000754C03 /* DigimonApp.swift */; };
+		D16100112F1A000000754C03 /* DigimonAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100012F1A000000754C03 /* DigimonAPI.swift */; };
+		D16100122F1A000000754C03 /* DigimonStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100022F1A000000754C03 /* DigimonStore.swift */; };
+		D16100132F1A000000754C03 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100032F1A000000754C03 /* Theme.swift */; };
+		D16100142F1A000000754C03 /* DigimonListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100042F1A000000754C03 /* DigimonListView.swift */; };
+		D16100152F1A000000754C03 /* DigimonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100052F1A000000754C03 /* DigimonDetailView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		04BFB05E2BA8957300754C03 /* Networking.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Networking.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		04BFB0612BA8957300754C03 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		04BFB0632BA8957300754C03 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		04BFB0652BA8957300754C03 /* DigimonDetailVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonDetailVC.swift; sourceTree = "<group>"; };
-		04BFB0682BA8957300754C03 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		04BFB06A2BA8957500754C03 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		04BFB06D2BA8957500754C03 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		04BFB06F2BA8957500754C03 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		04BFB0752BA89CE900754C03 /* File.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = File.swift; sourceTree = "<group>"; };
-		04BFB0772BAB3C5700754C03 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
-		04BFB0792BAB443E00754C03 /* DigiListVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigiListVC.swift; sourceTree = "<group>"; };
+		D16100002F1A000000754C03 /* DigimonApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonApp.swift; sourceTree = "<group>"; };
+		D16100012F1A000000754C03 /* DigimonAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonAPI.swift; sourceTree = "<group>"; };
+		D16100022F1A000000754C03 /* DigimonStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonStore.swift; sourceTree = "<group>"; };
+		D16100032F1A000000754C03 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		D16100042F1A000000754C03 /* DigimonListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonListView.swift; sourceTree = "<group>"; };
+		D16100052F1A000000754C03 /* DigimonDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonDetailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,16 +62,16 @@
 		04BFB0602BA8957300754C03 /* Networking */ = {
 			isa = PBXGroup;
 			children = (
-				04BFB0612BA8957300754C03 /* AppDelegate.swift */,
-				04BFB0632BA8957300754C03 /* SceneDelegate.swift */,
-				04BFB0672BA8957300754C03 /* Main.storyboard */,
+				D16100002F1A000000754C03 /* DigimonApp.swift */,
+				D16100012F1A000000754C03 /* DigimonAPI.swift */,
+				D16100022F1A000000754C03 /* DigimonStore.swift */,
+				D16100032F1A000000754C03 /* Theme.swift */,
+				D16100042F1A000000754C03 /* DigimonListView.swift */,
+				D16100052F1A000000754C03 /* DigimonDetailView.swift */,
 				04BFB06A2BA8957500754C03 /* Assets.xcassets */,
 				04BFB06C2BA8957500754C03 /* LaunchScreen.storyboard */,
 				04BFB06F2BA8957500754C03 /* Info.plist */,
 				04BFB0752BA89CE900754C03 /* File.swift */,
-				04BFB0772BAB3C5700754C03 /* Extensions.swift */,
-				04BFB0792BAB443E00754C03 /* DigiListVC.swift */,
-				04BFB0652BA8957300754C03 /* DigimonDetailVC.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -136,7 +136,6 @@
 			files = (
 				04BFB06E2BA8957500754C03 /* LaunchScreen.storyboard in Resources */,
 				04BFB06B2BA8957500754C03 /* Assets.xcassets in Resources */,
-				04BFB0692BA8957300754C03 /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -147,26 +146,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				04BFB0782BAB3C5700754C03 /* Extensions.swift in Sources */,
-				04BFB0662BA8957300754C03 /* DigimonDetailVC.swift in Sources */,
+				D16100102F1A000000754C03 /* DigimonApp.swift in Sources */,
+				D16100112F1A000000754C03 /* DigimonAPI.swift in Sources */,
+				D16100122F1A000000754C03 /* DigimonStore.swift in Sources */,
+				D16100132F1A000000754C03 /* Theme.swift in Sources */,
+				D16100142F1A000000754C03 /* DigimonListView.swift in Sources */,
+				D16100152F1A000000754C03 /* DigimonDetailView.swift in Sources */,
 				04BFB0762BA89CE900754C03 /* File.swift in Sources */,
-				04BFB07A2BAB443E00754C03 /* DigiListVC.swift in Sources */,
-				04BFB0622BA8957300754C03 /* AppDelegate.swift in Sources */,
-				04BFB0642BA8957300754C03 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXVariantGroup section */
-		04BFB0672BA8957300754C03 /* Main.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				04BFB0682BA8957300754C03 /* Base */,
-			);
-			name = Main.storyboard;
-			sourceTree = "<group>";
-		};
 		04BFB06C2BA8957500754C03 /* LaunchScreen.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -228,7 +220,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -282,7 +274,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -301,9 +293,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Networking/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Digimon;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -328,9 +321,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Networking/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Digimon;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -72,7 +72,7 @@ struct MiniDigi:Codable  {
 
 struct AllDigimonResponse: Codable {
     var pageable: DigiListPageable?
-    var content: [DigimonInListResponse]
+    var content: [DigimonInListResponse]?
 }
 
 struct DigimonInListResponse:Codable {
@@ -89,4 +89,21 @@ struct DigiListPageable:Codable {
     var totalPages: Int?
     var previousPage: String?
     var nextPage: String?
+}
+
+extension Digimon {
+    /// Matches on the start of the code, because the API writes "en_us" and "jap".
+    /// Some descriptions are empty text, which counts as not having one.
+    func description(in language: String) -> String? {
+        let match = descriptions?.first { $0.language?.lowercased().hasPrefix(language) == true }
+        guard let text = match?.description, !text.isEmpty else { return nil }
+        return text
+    }
+}
+
+extension DigiSkill {
+    var displayName: String {
+        if let translation, !translation.isEmpty { return translation }
+        return skill ?? "Unknown skill"
+    }
 }

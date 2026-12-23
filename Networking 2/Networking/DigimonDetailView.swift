@@ -1,0 +1,167 @@
+import SwiftUI
+
+/// The page for one Digimon.
+struct DigimonDetailView: View {
+    let id: Int
+
+    @State private var digimon: Digimon?
+    @State private var failed = false
+    @State private var showsJapanese = false
+
+    var body: some View {
+        ScrollView {
+            if let digimon {
+                VStack(alignment: .leading, spacing: 28) {
+                    header(digimon)
+                    description(digimon)
+                    evolutions("Evolves from", digimon.priorEvolutions)
+                    evolutions("Evolves to", digimon.nextEvolutions)
+                    skills(digimon)
+                }
+                .padding(.vertical, 12)
+            } else if failed {
+                LoadErrorView { await load() }
+            } else {
+                ProgressView().padding(80).frame(maxWidth: .infinity)
+            }
+        }
+        .contentMargins(.horizontal, 20, for: .scrollContent)
+        .background(Theme.shell)
+        .navigationTitle(digimon?.name ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { if digimon == nil { await load() } }
+    }
+
+    private func load() async {
+        failed = false
+        do {
+            digimon = try await DigimonAPI.digimon(id: id)
+        } catch {
+            if !Task.isCancelled { failed = true }
+        }
+    }
+
+    // MARK: - Sections
+
+    private func header(_ digimon: Digimon) -> some View {
+        let attribute = digimon.attributes?.first?.attribute
+        let facts = [digimon.levels?.first?.level, digimon.types?.first?.type]
+            .compactMap { $0 }.filter { !$0.isEmpty }
+        return VStack(alignment: .leading, spacing: 16) {
+            DigiviceScreen(imageURL: digimon.images?.first?.href, pixel: 8)
+                .frame(height: 280)
+                .clipShape(.rect(cornerRadius: 16))
+                .padding(12)
+                .background(Theme.bezel, in: .rect(cornerRadius: 28))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(digimon.name)
+                    .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Theme.ink)
+                Text(facts.isEmpty ? "Unknown level" : facts.joined(separator: ", "))
+                    .font(.system(.body, design: .rounded))
+                    .foregroundStyle(Theme.muted)
+                if let attribute, !attribute.isEmpty {
+                    Label(attribute, systemImage: "shield.fill")
+                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .foregroundStyle(Theme.color(forAttribute: attribute))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func description(_ digimon: Digimon) -> some View {
+        let english = digimon.description(in: "en")
+        let japanese = digimon.description(in: "ja")
+        VStack(alignment: .leading, spacing: 12) {
+            if english != nil && japanese != nil {
+                Picker("Language", selection: $showsJapanese) {
+                    Text("English").tag(false)
+                    Text("日本語").tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
+            Text((showsJapanese ? japanese : english) ?? english ?? japanese ?? "No description available.")
+                .foregroundStyle(Theme.ink)
+                .lineSpacing(4)
+                .textSelection(.enabled)
+        }
+    }
+
+    @ViewBuilder private func evolutions(_ title: String, _ list: [MiniDigi]?) -> some View {
+        if let list, !list.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(title)
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: 12) {
+                        ForEach(Array(list.enumerated()), id: \.offset) { _, evolution in
+                            if let id = evolution.id {
+                                NavigationLink(value: id) { EvolutionTile(evolution: evolution) }
+                                    .buttonStyle(.plain)
+                            } else {
+                                EvolutionTile(evolution: evolution)
+                            }
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+            }
+        }
+    }
+
+    @ViewBuilder private func skills(_ digimon: Digimon) -> some View {
+        if let skills = digimon.skills, !skills.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle("Skills")
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(Array(skills.enumerated()), id: \.offset) { _, skill in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(skill.displayName)
+                                .font(.system(.headline, design: .rounded))
+                                .foregroundStyle(Theme.ink)
+                            if let text = skill.description, !text.isEmpty {
+                                Text(text).font(.subheadline).foregroundStyle(Theme.muted)
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Theme.panel, in: .rect(cornerRadius: 16))
+            }
+        }
+    }
+}
+
+struct SectionTitle: View {
+    let title: String
+    init(_ title: String) { self.title = title }
+
+    var body: some View {
+        Text(title)
+            .font(.system(.title2, design: .rounded, weight: .bold))
+            .foregroundStyle(Theme.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+struct EvolutionTile: View {
+    let evolution: MiniDigi
+
+    var body: some View {
+        VStack(spacing: 6) {
+            DigiviceScreen(imageURL: evolution.image)
+                .frame(width: 92, height: 92)
+                .clipShape(.rect(cornerRadius: 10))
+                .padding(5)
+                .background(Theme.bezel, in: .rect(cornerRadius: 15))
+            Text(evolution.digimon ?? "Unknown")
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+        }
+        .frame(width: 102)
+        .accessibilityElement(children: .combine)
+    }
+}
