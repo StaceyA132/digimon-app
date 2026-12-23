@@ -14,18 +14,24 @@ class DigiListVC: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        loadList()
+    }
+
+    func loadList() {
         let url = URL(string: "https://digi-api.com/api/v1/digimon?pageSize=100")!
-        let session = URLSession.shared
-        let dataTask = session.dataTask(with: url){(data, response, error) in
+        let dataTask = URLSession.shared.dataTask(with: url) { [weak self] data, _, error in
             if let error = error {
                 print("Failure: \(error.localizedDescription)")
-            } else {
-                if let digiList = self.parse(data: data!) {
+            }
+            let digiList = data.flatMap { self?.parse(data: $0) }
+            //the UI can only be updated on the main thread
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if let digiList = digiList {
                     self.digimonListResponse = digiList
-                    //now that we have access to the Digimon instance, we force the UI to update on the main thread
-                    DispatchQueue.main.async { [self] in
-                        self.tableView.reloadData()
-                    }
+                    self.tableView.reloadData()
+                } else {
+                    self.showLoadError { [weak self] in self?.loadList() }
                 }
             }
         }
@@ -68,16 +74,16 @@ class DigiListVC: UITableViewController {
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         //we need communicate to the destination of the segue, the number or if of the Digimon
         //so that we can make an API call using that ID #
-        let destination = segue.destination as! DigimonDetailVC
-        let digimonIDtoSend = sender as! Int
+        guard let destination = segue.destination as? DigimonDetailVC,
+              let digimonIDtoSend = sender as? Int else { return }
         destination.id = digimonIDtoSend
     }
     
     //method is called as son as user taps on a cell
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        let selectedDigimon = digimonListResponse?.content[indexPath.row]
-        performSegue(withIdentifier: "toDigimonDetail", sender: selectedDigimon?.id)
+        guard let selectedDigimon = digimonListResponse?.content[indexPath.row] else { return }
+        performSegue(withIdentifier: "toDigimonDetail", sender: selectedDigimon.id)
     }
     
 

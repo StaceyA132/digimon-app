@@ -17,6 +17,9 @@
                         <rect key="frame" x="0.0" y="0.0" width="440" height="946"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="sCr-ol-Vw1">
+                                <rect key="frame" x="0.0" y="0.0" width="440" height="946"/>
+                        <subviews>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Digimon Name" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Pbw-hd-w3C">
                                 <rect key="frame" x="10" y="50" width="420" height="29"/>
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="24"/>
@@ -42,30 +45,41 @@
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="2Uc-by-1O6">
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="2Uc-by-1O6">
                                 <rect key="frame" x="168" y="708" width="94" height="35"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="plain" title="Translate"/>
+                                <buttonConfiguration key="configuration" style="plain" title="Show Japanese"/>
                                 <connections>
                                     <action selector="translateButtonTapped:" destination="BYZ-38-t0r" eventType="touchUpInside" id="hCW-jw-L9E"/>
                                 </connections>
                             </button>
                         </subviews>
+                        <constraints>
+                            <constraint firstItem="zbb-4q-J9I" firstAttribute="leading" secondItem="sCr-ol-Vw1" secondAttribute="leading" constant="40" id="3DU-13-O2c"/>
+                            <constraint firstItem="WXM-hR-LTs" firstAttribute="top" secondItem="MpU-bj-q6l" secondAttribute="bottom" constant="25" id="CCu-lO-Yqg"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="trailing" secondItem="WXM-hR-LTs" secondAttribute="trailing" constant="10" id="Pos-tD-RaD"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="trailing" secondItem="Pbw-hd-w3C" secondAttribute="trailing" constant="10" id="TOa-fW-yBG"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="trailing" secondItem="zbb-4q-J9I" secondAttribute="trailing" constant="40" id="UaX-vx-DtF"/>
+                            <constraint firstItem="WXM-hR-LTs" firstAttribute="leading" secondItem="sCr-ol-Vw1" secondAttribute="leading" constant="10" id="a0i-Mt-ajZ"/>
+                            <constraint firstItem="zbb-4q-J9I" firstAttribute="top" secondItem="WXM-hR-LTs" secondAttribute="bottom" constant="30" id="aYS-fk-WGz"/>
+                            <constraint firstItem="MpU-bj-q6l" firstAttribute="top" secondItem="Pbw-hd-w3C" secondAttribute="bottom" constant="20" id="fH6-eM-77P"/>
+                            <constraint firstItem="Pbw-hd-w3C" firstAttribute="leading" secondItem="sCr-ol-Vw1" secondAttribute="leading" constant="10" id="fn6-jK-xAB"/>
+                            <constraint firstItem="Pbw-hd-w3C" firstAttribute="top" secondItem="sCr-ol-Vw1" secondAttribute="top" constant="30" id="hdq-nj-G5g"/>
+                            <constraint firstItem="MpU-bj-q6l" firstAttribute="centerX" secondItem="sCr-ol-Vw1" secondAttribute="centerX" id="orW-OG-f7g"/>
+                            <constraint firstItem="2Uc-by-1O6" firstAttribute="centerX" secondItem="sCr-ol-Vw1" secondAttribute="centerX" id="bTn-cX-001"/>
+                            <constraint firstItem="2Uc-by-1O6" firstAttribute="top" secondItem="zbb-4q-J9I" secondAttribute="bottom" constant="20" id="bTn-tp-002"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="bottom" secondItem="2Uc-by-1O6" secondAttribute="bottom" constant="30" id="bTn-bt-003"/>
+                            <constraint firstItem="zbb-4q-J9I" firstAttribute="width" secondItem="sCr-ol-Vw1" secondAttribute="width" constant="-80" id="dSc-wd-004"/>
+                        </constraints>
+                            </scrollView>
+                        </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
-                            <constraint firstItem="zbb-4q-J9I" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="40" id="3DU-13-O2c"/>
-                            <constraint firstItem="WXM-hR-LTs" firstAttribute="top" secondItem="MpU-bj-q6l" secondAttribute="bottom" constant="25" id="CCu-lO-Yqg"/>
-                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="WXM-hR-LTs" secondAttribute="trailing" constant="10" id="Pos-tD-RaD"/>
-                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="Pbw-hd-w3C" secondAttribute="trailing" constant="10" id="TOa-fW-yBG"/>
-                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="zbb-4q-J9I" secondAttribute="trailing" constant="40" id="UaX-vx-DtF"/>
-                            <constraint firstItem="WXM-hR-LTs" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="10" id="a0i-Mt-ajZ"/>
-                            <constraint firstItem="zbb-4q-J9I" firstAttribute="top" secondItem="WXM-hR-LTs" secondAttribute="bottom" constant="30" id="aYS-fk-WGz"/>
-                            <constraint firstItem="MpU-bj-q6l" firstAttribute="top" secondItem="Pbw-hd-w3C" secondAttribute="bottom" constant="20" id="fH6-eM-77P"/>
-                            <constraint firstItem="Pbw-hd-w3C" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="10" id="fn6-jK-xAB"/>
-                            <constraint firstItem="Pbw-hd-w3C" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="50" id="hdq-nj-G5g"/>
-                            <constraint firstItem="MpU-bj-q6l" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="orW-OG-f7g"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" id="sVw-to-000"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" id="sVw-le-001"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="trailing" secondItem="6Tk-OE-BBY" secondAttribute="trailing" id="sVw-tr-002"/>
+                            <constraint firstItem="sCr-ol-Vw1" firstAttribute="bottom" secondItem="8bC-Xf-vdC" secondAttribute="bottom" id="sVw-bo-003"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" id="ZR7-1r-laU"/>
