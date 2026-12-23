@@ -15,120 +15,87 @@ class DigimonDetailVC: UIViewController {
     @IBOutlet weak var digiDescription: UILabel!
     @IBOutlet weak var translateButton: UIButton!
     
-    var digimon: Digimon?
     var id: Int = 0
     var downloadTask: URLSessionDownloadTask?
     
+    //the API sends the description in English and Japanese for many Digimon
+    var englishText: String?
+    var japaneseText: String?
+    var showingEnglish = true
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        //hide the placeholder text until the real details arrive
+        digiName.text = "Loading..."
+        digiLevel.text = nil
+        digiDescription.text = nil
+        translateButton.isHidden = true
+        loadDigimon()
+    }
+    
+    func loadDigimon() {
         let url = URL(string: "https://digi-api.com/api/v1/digimon/\(id)")!
-        let session = URLSession.shared
-        let dataTask = session.dataTask(with: url){(data, response, error) in
+        let dataTask = URLSession.shared.dataTask(with: url) { [weak self] data, _, error in
             if let error = error {
                 print("Failure: \(error.localizedDescription)")
-            } else {
-                if let digimon = self.parse(data: data!) {
-
-                    //now that we have access to the Digimon instance, we force the UI to update on the main thread
-                    DispatchQueue.main.async { [self] in
-                        updateUI(digimon: digimon)
-                    }
+            }
+            let digimon = data.flatMap { self?.parse(data: $0) }
+            //the UI can only be updated on the main thread
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if let digimon = digimon {
+                    self.updateUI(digimon: digimon)
+                } else {
+                    self.digiName.text = nil
+                    self.showLoadError { [weak self] in self?.loadDigimon() }
                 }
             }
         }
         dataTask.resume()
     }
     
-    //the String initializer performs the request synchronously
-    func performRequest(with url: URL) -> String? {
+    func parse(data: Data) -> Digimon? {
         do {
-            //the call to the String init makes the network request, and hopefully gives us a response
-            return try String(contentsOf: url)
-        } catch {
-            print("Download error: \(error.localizedDescription)")
-            return nil
-        }
-    }
-    
-    func parse(data:Data) -> Digimon? {
-        do {
-            let decoder = JSONDecoder()
-            let digimon = try decoder.decode(Digimon.self, from: data)
-            return digimon
+            return try JSONDecoder().decode(Digimon.self, from: data)
         } catch {
             print("JSON error: \(error)")
             return nil
         }
     }
     
-    func updateUI(digimon:Digimon){
-        self.digiName.text = digimon.name
-        self.digiLevel.text = digimon.levels[0].level
-        self.digiDescription.text = digimon.descriptions[0].description
-        if let url = URL(string: digimon.images[0].href){
+    func updateUI(digimon: Digimon) {
+        digiName.text = digimon.name
+        //.first is nil when the list is empty, where [0] would crash
+        digiLevel.text = digimon.levels?.first?.level ?? "Unknown level"
+        
+        englishText = description(in: "en", from: digimon)
+        japaneseText = description(in: "ja", from: digimon)
+        showingEnglish = englishText != nil
+        showDescription()
+        
+        if let href = digimon.images?.first?.href, let url = URL(string: href) {
             downloadTask = digiImage.loadImage(url: url)
         }
     }
     
+    //matches on the start of the code, because the API writes "en_us" and "jap"
+    //some descriptions are empty text, which counts as not having one
+    func description(in language: String, from digimon: Digimon) -> String? {
+        let match = digimon.descriptions?.first { $0.language?.lowercased().hasPrefix(language) == true }
+        guard let text = match?.description, !text.isEmpty else { return nil }
+        return text
+    }
+    
+    func showDescription() {
+        let text = showingEnglish ? englishText : japaneseText
+        digiDescription.text = text ?? "No description available."
+        //only offer to switch when there are two languages to switch between
+        translateButton.isHidden = englishText == nil || japaneseText == nil
+        translateButton.configuration?.title = showingEnglish ? "Show Japanese" : "Show English"
+    }
+    
     @IBAction func translateButtonTapped(_ sender: Any) {
-        guard let text = digiDescription.text else { return }
-                
-                // Call the translation API
-                translateText(text: text, source: "ja", target: "en") { [weak self] translatedText in
-                    DispatchQueue.main.async {
-                        // Show the translation in a popup
-                        self?.showTranslationPopup(translatedText: translatedText)
-                    }
-                }
-            }
-
-
-            
-            func translateText(text: String, source: String, target: String, completion: @escaping (String) -> Void) {
-                let url = URL(string: "https://libretranslate.com/translate")!
-                var request = URLRequest(url: url)
-                request.httpMethod = "POST"
-                request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-                
-                let requestBody = [
-                    "q": text,
-                    "source": source,// ja for japanese
-                    "target": target // en for english
-                ]
-                
-                request.httpBody = try? JSONSerialization.data(withJSONObject: requestBody, options: [])
-                
-                let session = URLSession.shared
-                session.dataTask(with: request) { data, response, error in
-                    if let error = error {
-                        print("Translation error: \(error.localizedDescription)")
-                        completion("Translation failed")
-                        return
-                    }
-                    
-                    request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-                    
-                    if let data = data {
-                        do {
-                            let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any]
-                            if let translatedText = json?["translatedText"] as? String {
-                                completion(translatedText)
-                            } else {
-                                completion("Translation failed")
-                            }
-                        } catch {
-                            print("JSON parsing error: \(error)")
-                            completion("Translation failed")
-                        }
-                    }
-                }.resume()
-            }
-            
-            func showTranslationPopup(translatedText: String) {
-                let alert = UIAlertController(title: "Translation", message: translatedText, preferredStyle: .alert)
-                let dismissAction = UIAlertAction(title: "OK", style: .default, handler: nil)
-                alert.addAction(dismissAction)
-                present(alert, animated: true, completion: nil)
-            }
-        }
+        showingEnglish.toggle()
+        showDescription()
+    }
+}

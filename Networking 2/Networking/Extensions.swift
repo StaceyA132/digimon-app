@@ -24,3 +24,11 @@ extension UIImageView {
   }
 }
 
+extension UIViewController {
+  func showLoadError(retry: @escaping () -> Void) {
+    let alert = UIAlertController(title: "Couldn't load Digimon", message: "Check your internet connection and try again.", preferredStyle: .alert)
+    alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+    alert.addAction(UIAlertAction(title: "Try Again", style: .default) { _ in retry() })
+    present(alert, animated: true)
+  }
+}
