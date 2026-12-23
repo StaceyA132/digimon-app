@@ -79,8 +79,11 @@ class DigimonDetailVC: UIViewController {
     }
     
     //matches on the start of the code, because the API writes "en_us" and "jap"
+    //some descriptions are empty text, which counts as not having one
     func description(in language: String, from digimon: Digimon) -> String? {
-        digimon.descriptions?.first { $0.language?.lowercased().hasPrefix(language) == true }?.description
+        let match = digimon.descriptions?.first { $0.language?.lowercased().hasPrefix(language) == true }
+        guard let text = match?.description, !text.isEmpty else { return nil }
+        return text
     }
     
     func showDescription() {
