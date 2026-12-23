@@ -11,15 +11,13 @@ final class DigimonStore {
 
     private var name = ""
     private var nextPage = 0
-    private var totalPages = 1
-
-    var hasMore: Bool { nextPage < totalPages }
+    private(set) var hasMore = true
 
     /// Starts the list again, for a new search or after an error.
     func search(_ text: String) async {
         name = text.trimmingCharacters(in: .whitespaces)
         nextPage = 0
-        totalPages = 1
+        hasMore = true
         digimon = []
         failed = false
         isLoading = false
@@ -38,7 +36,8 @@ final class DigimonStore {
             guard searched == name, page == nextPage, !Task.isCancelled else { return }
             let known = Set(digimon.map(\.id))
             digimon += (response.content ?? []).filter { !known.contains($0.id) }
-            totalPages = response.pageable?.totalPages ?? 0
+            // The API's totalPages can leave out the last page, but its nextPage link is empty only at the end.
+            hasMore = response.pageable?.nextPage?.isEmpty == false
             nextPage += 1
         } catch {
             guard searched == name, page == nextPage, !Task.isCancelled else { return }
