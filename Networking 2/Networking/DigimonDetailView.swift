@@ -159,7 +159,8 @@ struct EvolutionTile: View {
                 .font(.system(.footnote, design: .rounded, weight: .semibold))
                 .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                // The first tile sets the row's height, so every tile keeps room for two lines.
+                .lineLimit(2, reservesSpace: true)
         }
         .frame(width: 102)
         .accessibilityElement(children: .combine)

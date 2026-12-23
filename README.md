@@ -1,23 +1,30 @@
 # Digimon App
 
-An iPhone app for browsing Digimon. Pick one from the list to see its picture, its level and a description you can read in English or Japanese.
+An iPhone app for exploring Digimon, styled like a Digivice. Browse all 1,488 of them, search by name and follow how each one evolves.
+
+| List | Details | Evolutions | Dark mode |
+| --- | --- | --- | --- |
+| ![Grid of Digimon](docs/screenshots/list.png) | ![Page for one Digimon](docs/screenshots/detail.png) | ![Evolutions](docs/screenshots/evolutions.png) | ![Dark mode](docs/screenshots/dark.png) |
 
 ## What it does
 
-- Lists 100 Digimon from the [Digimon API](https://digi-api.com)
-- Shows a picture, level and description for each one
+- Loads every Digimon in the [Digimon API](https://digi-api.com), a page at a time as you scroll
+- Searches by the start of a name
+- Shows each Digimon's picture, level, type, attribute and skills
+- Shows what it evolves from and to, and opens any of them with a tap
 - Switches the description between English and Japanese when both are available
+- Has a light and a dark theme
 - Shows a message with a Try Again button if loading fails
 
 ## Built with
 
-- Swift and UIKit, with a storyboard for the screens
-- `URLSession` to download the data and pictures
+- Swift and SwiftUI
+- `async`/`await` with `URLSession` to download the data
 - `Codable` to turn the API's JSON into Swift types
 
 ## Run it
 
-You need a Mac with Xcode. The app runs on iOS 15.5 or later, and there is no API key to set up.
+You need a Mac with Xcode. The app runs on iOS 17 or later, and there is no API key to set up.
 
 1. Clone the project:
 
@@ -34,11 +41,13 @@ Everything is in `Networking 2/Networking`:
 
 | File | What it does |
 | --- | --- |
-| `DigiListVC.swift` | The list of Digimon |
-| `DigimonDetailVC.swift` | The page for one Digimon |
+| `DigimonApp.swift` | Starts the app |
+| `DigimonListView.swift` | The grid of Digimon and the search |
+| `DigimonDetailView.swift` | The page for one Digimon |
+| `DigimonStore.swift` | Keeps the list and loads more as you scroll |
+| `DigimonAPI.swift` | Talks to the Digimon API |
 | `File.swift` | The types that match the API's data |
-| `Extensions.swift` | Picture loading and the error message |
-| `Base.lproj/Main.storyboard` | The layout of both screens |
+| `Theme.swift` | The Digivice colors and screen |
 
 ## Credits
 
