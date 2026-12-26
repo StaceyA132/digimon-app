@@ -3,20 +3,36 @@ import SwiftUI
 /// The page for one Digimon.
 struct DigimonDetailView: View {
     let id: Int
+    let previousImageURL: String?
 
     @State private var digimon: Digimon?
     @State private var failed = false
     @State private var showsJapanese = false
+    @State private var isRevealed = false
+    @State private var move: SkillMove?
 
     var body: some View {
+        ScrollViewReader { scroller in
+            page(scroller)
+        }
+    }
+
+    private func page(_ scroller: ScrollViewProxy) -> some View {
         ScrollView {
             if let digimon {
                 VStack(alignment: .leading, spacing: 28) {
-                    header(digimon)
+                    header(digimon).id("top")
                     description(digimon)
-                    evolutions("Evolves from", digimon.priorEvolutions)
-                    evolutions("Evolves to", digimon.nextEvolutions)
-                    skills(digimon)
+                    evolutions("Evolves from", digimon.priorEvolutions, of: digimon)
+                    evolutions("Evolves to", digimon.nextEvolutions, of: digimon)
+                    skills(digimon) { name in
+                        withAnimation(.easeOut(duration: 0.3)) { scroller.scrollTo("top", anchor: .top) }
+                        Task {
+                            // Let the picture scroll into view first.
+                            try? await Task.sleep(for: .seconds(0.35))
+                            move = SkillMove(name: name, number: (move?.number ?? 0) + 1)
+                        }
+                    }
                 }
                 .padding(.vertical, 12)
             } else if failed {
@@ -48,11 +64,12 @@ struct DigimonDetailView: View {
         let facts = [digimon.levels?.first?.level, digimon.types?.first?.type]
             .compactMap { $0 }.filter { !$0.isEmpty }
         return VStack(alignment: .leading, spacing: 16) {
-            DigiviceScreen(imageURL: digimon.images?.first?.href, pixel: 8)
-                .frame(height: 280)
-                .clipShape(.rect(cornerRadius: 16))
-                .padding(12)
-                .background(Theme.bezel, in: .rect(cornerRadius: 28))
+            DigimonStage(
+                imageURL: digimon.images?.first?.href,
+                previousImageURL: previousImageURL,
+                move: move,
+                isRevealed: $isRevealed
+            )
             VStack(alignment: .leading, spacing: 6) {
                 Text(digimon.name)
                     .font(.system(.largeTitle, design: .rounded, weight: .heavy))
@@ -66,6 +83,7 @@ struct DigimonDetailView: View {
                         .foregroundStyle(Theme.color(forAttribute: attribute))
                 }
             }
+            .opacity(isRevealed ? 1 : 0)
         }
     }
 
@@ -87,7 +105,7 @@ struct DigimonDetailView: View {
         }
     }
 
-    @ViewBuilder private func evolutions(_ title: String, _ list: [MiniDigi]?) -> some View {
+    @ViewBuilder private func evolutions(_ title: String, _ list: [MiniDigi]?, of digimon: Digimon) -> some View {
         if let list, !list.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle(title)
@@ -95,7 +113,8 @@ struct DigimonDetailView: View {
                     LazyHStack(alignment: .top, spacing: 12) {
                         ForEach(Array(list.enumerated()), id: \.offset) { _, evolution in
                             if let id = evolution.id {
-                                NavigationLink(value: id) { EvolutionTile(evolution: evolution) }
+                                let route = DigimonRoute(id: id, previousImageURL: digimon.images?.first?.href)
+                                NavigationLink(value: route) { EvolutionTile(evolution: evolution) }
                                     .buttonStyle(.plain)
                             } else {
                                 EvolutionTile(evolution: evolution)
@@ -109,20 +128,15 @@ struct DigimonDetailView: View {
         }
     }
 
-    @ViewBuilder private func skills(_ digimon: Digimon) -> some View {
+    @ViewBuilder private func skills(_ digimon: Digimon, use: @escaping (String) -> Void) -> some View {
         if let skills = digimon.skills, !skills.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle("Skills")
                 VStack(alignment: .leading, spacing: 16) {
                     ForEach(Array(skills.enumerated()), id: \.offset) { _, skill in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(skill.displayName)
-                                .font(.system(.headline, design: .rounded))
-                                .foregroundStyle(Theme.ink)
-                            if let text = skill.description, !text.isEmpty {
-                                Text(text).font(.subheadline).foregroundStyle(Theme.muted)
-                            }
-                        }
+                        Button { use(skill.displayName) } label: { SkillRow(skill: skill) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Shows the Digimon using this skill")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,5 +178,25 @@ struct EvolutionTile: View {
         }
         .frame(width: 102)
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct SkillRow: View {
+    let skill: DigiSkill
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(skill.displayName)
+                    .font(.system(.headline, design: .rounded))
+                    .foregroundStyle(Theme.ink)
+                if let text = skill.description, !text.isEmpty {
+                    Text(text).font(.subheadline).foregroundStyle(Theme.muted)
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "bolt.fill").foregroundStyle(Theme.orange)
+        }
+        .contentShape(.rect)
     }
 }

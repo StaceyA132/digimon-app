@@ -16,6 +16,9 @@
 		D16100132F1A000000754C03 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100032F1A000000754C03 /* Theme.swift */; };
 		D16100142F1A000000754C03 /* DigimonListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100042F1A000000754C03 /* DigimonListView.swift */; };
 		D16100152F1A000000754C03 /* DigimonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100052F1A000000754C03 /* DigimonDetailView.swift */; };
+		D16100162F1A000000754C03 /* Tilt.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100062F1A000000754C03 /* Tilt.swift */; };
+		D16100172F1A000000754C03 /* DigimonPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100072F1A000000754C03 /* DigimonPicture.swift */; };
+		D16100182F1A000000754C03 /* DigimonStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100082F1A000000754C03 /* DigimonStage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +33,9 @@
 		D16100032F1A000000754C03 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		D16100042F1A000000754C03 /* DigimonListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonListView.swift; sourceTree = "<group>"; };
 		D16100052F1A000000754C03 /* DigimonDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonDetailView.swift; sourceTree = "<group>"; };
+		D16100062F1A000000754C03 /* Tilt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tilt.swift; sourceTree = "<group>"; };
+		D16100072F1A000000754C03 /* DigimonPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonPicture.swift; sourceTree = "<group>"; };
+		D16100082F1A000000754C03 /* DigimonStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonStage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -68,6 +74,9 @@
 				D16100032F1A000000754C03 /* Theme.swift */,
 				D16100042F1A000000754C03 /* DigimonListView.swift */,
 				D16100052F1A000000754C03 /* DigimonDetailView.swift */,
+				D16100062F1A000000754C03 /* Tilt.swift */,
+				D16100072F1A000000754C03 /* DigimonPicture.swift */,
+				D16100082F1A000000754C03 /* DigimonStage.swift */,
 				04BFB06A2BA8957500754C03 /* Assets.xcassets */,
 				04BFB06C2BA8957500754C03 /* LaunchScreen.storyboard */,
 				04BFB06F2BA8957500754C03 /* Info.plist */,
@@ -152,6 +161,9 @@
 				D16100132F1A000000754C03 /* Theme.swift in Sources */,
 				D16100142F1A000000754C03 /* DigimonListView.swift in Sources */,
 				D16100152F1A000000754C03 /* DigimonDetailView.swift in Sources */,
+				D16100162F1A000000754C03 /* Tilt.swift in Sources */,
+				D16100172F1A000000754C03 /* DigimonPicture.swift in Sources */,
+				D16100182F1A000000754C03 /* DigimonStage.swift in Sources */,
 				04BFB0762BA89CE900754C03 /* File.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
