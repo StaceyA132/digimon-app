@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// Which Digimon to open, and the picture it evolves from when you get there by an evolution.
+struct DigimonRoute: Hashable {
+    let id: Int
+    var previousImageURL: String?
+}
+
 /// The first screen: every Digimon in a grid, with search.
 struct DigimonListView: View {
     @State private var store = DigimonStore()
@@ -12,7 +18,7 @@ struct DigimonListView: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(store.digimon, id: \.id) { digimon in
-                        NavigationLink(value: digimon.id) {
+                        NavigationLink(value: DigimonRoute(id: digimon.id)) {
                             DigimonTile(digimon: digimon)
                         }
                         .buttonStyle(.plain)
@@ -30,7 +36,9 @@ struct DigimonListView: View {
             .navigationTitle("Digimon")
             .searchable(text: $searchText, prompt: "Search by name")
             .autocorrectionDisabled()
-            .navigationDestination(for: Int.self) { DigimonDetailView(id: $0) }
+            .navigationDestination(for: DigimonRoute.self) {
+                DigimonDetailView(id: $0.id, previousImageURL: $0.previousImageURL)
+            }
         }
         .tint(Theme.blue)
         .task(id: searchText) {

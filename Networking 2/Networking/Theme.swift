@@ -47,16 +47,7 @@ struct DigiviceScreen: View {
     var body: some View {
         ZStack {
             Theme.screen
-            Canvas { context, size in
-                var grid = Path()
-                for x in stride(from: 0, through: size.width, by: pixel) {
-                    grid.addRect(CGRect(x: x, y: 0, width: 0.5, height: size.height))
-                }
-                for y in stride(from: 0, through: size.height, by: pixel) {
-                    grid.addRect(CGRect(x: 0, y: y, width: size.width, height: 0.5))
-                }
-                context.fill(grid, with: .color(Theme.screenLine))
-            }
+            PixelGrid(pixel: pixel)
             AsyncImage(url: imageURL.flatMap { URL(string: $0) }) { phase in
                 if let image = phase.image {
                     // Multiply hides the white background that many pictures have.
@@ -74,5 +65,23 @@ struct DigiviceScreen: View {
         .compositingGroup()
         .environment(\.colorScheme, .light)
         .accessibilityHidden(true)
+    }
+}
+
+/// The fine grid of pixels on a Digivice screen.
+struct PixelGrid: View {
+    let pixel: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            var grid = Path()
+            for x in stride(from: 0, through: size.width, by: pixel) {
+                grid.addRect(CGRect(x: x, y: 0, width: 0.5, height: size.height))
+            }
+            for y in stride(from: 0, through: size.height, by: pixel) {
+                grid.addRect(CGRect(x: 0, y: y, width: size.width, height: 0.5))
+            }
+            context.fill(grid, with: .color(Theme.screenLine))
+        }
     }
 }
