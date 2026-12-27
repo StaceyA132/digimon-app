@@ -3,6 +3,7 @@ import SwiftUI
 /// A skill the Digimon was asked to use. The number makes using the same skill twice count as new.
 struct SkillMove: Equatable {
     let name: String
+    let element: SkillElement
     let number: Int
 }
 
@@ -25,13 +26,20 @@ struct DigimonStage: View {
     @State private var size = 1.0
     @State private var taps = 0
     @State private var evolutions = 0
-    @State private var heat = 0.0
+    @State private var darkness = 0.0
+    @State private var attack: Attack?
     @State private var caption: String?
 
     var body: some View {
         ZStack {
             screen
             if let picture, picture.isCutOut { digimon(picture).padding(4) }
+            if let attack {
+                SkillEffect(element: attack.element, start: attack.start)
+                    .clipShape(.rect(cornerRadius: 16))
+                    .padding(12)
+            }
+            if let caption { skillName(caption) }
         }
         .frame(height: 304)
         .rotation3DEffect(.degrees(tiltX * 12), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
@@ -82,26 +90,27 @@ struct DigimonStage: View {
                 ProgressView().tint(Theme.bezel)
             }
             EvolutionLight(progress: glow)
-            Theme.orange.opacity(heat * 0.45)
-        }
-        .overlay(alignment: .bottom) {
-            if let caption {
-                Text(caption)
-                    .font(.system(.headline, design: .monospaced, weight: .bold))
-                    .foregroundStyle(Theme.screen)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Theme.bezel, in: .rect(cornerRadius: 6))
-                    .padding(10)
-                    .transition(.opacity)
-            }
+            // The screen goes dark during a skill, so the attack stands out.
+            Color(hex: 0x0A1020).opacity(darkness * 0.8)
         }
         .compositingGroup()
         .clipShape(.rect(cornerRadius: 16))
         .padding(12)
         .background(Theme.bezel, in: .rect(cornerRadius: 28))
         .environment(\.colorScheme, .light)
+    }
+
+    private func skillName(_ name: String) -> some View {
+        Text(name)
+            .font(.system(.headline, design: .monospaced, weight: .bold))
+            .foregroundStyle(Theme.screen)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Theme.bezel, in: .rect(cornerRadius: 6))
+            .padding(22)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .transition(.opacity)
     }
 
     private func digimon(_ picture: DigimonPicture) -> some View {
@@ -130,13 +139,13 @@ struct DigimonStage: View {
                 view.scaleEffect(pose.width).offset(x: pose.x)
             } keyframes: { _ in
                 KeyframeTrack(\.width) {
-                    CubicKeyframe(0.9, duration: 0.25)
-                    CubicKeyframe(1.18, duration: 0.15)
-                    LinearKeyframe(1.18, duration: 0.3)
-                    SpringKeyframe(1, duration: 0.4)
+                    CubicKeyframe(0.85, duration: SkillEffect.chargeTime)
+                    CubicKeyframe(1.25, duration: 0.12)
+                    LinearKeyframe(1.25, duration: 0.35)
+                    SpringKeyframe(1, duration: 0.5)
                 }
                 KeyframeTrack(\.x) {
-                    LinearKeyframe(0, duration: 0.35)
+                    LinearKeyframe(0, duration: SkillEffect.chargeTime)
                     CubicKeyframe(reduceMotion ? 0 : -9, duration: 0.07)
                     CubicKeyframe(reduceMotion ? 0 : 9, duration: 0.07)
                     CubicKeyframe(reduceMotion ? 0 : -6, duration: 0.07)
@@ -214,13 +223,25 @@ struct DigimonStage: View {
 
     private func showMove() async {
         guard let move else { return }
-        withAnimation(.easeOut(duration: 0.2)) { caption = move.name }
-        withAnimation(.easeIn(duration: 0.35)) { heat = 1 }
-        try? await Task.sleep(for: .seconds(0.4))
-        withAnimation(.easeOut(duration: 0.6)) { heat = 0 }
-        try? await Task.sleep(for: .seconds(1.2))
-        // If another skill was tapped, its own turn takes over the caption.
-        if !Task.isCancelled { withAnimation { caption = nil } }
+        attack = nil
+        withAnimation(.easeOut(duration: 0.2)) {
+            caption = move.name
+            darkness = 1
+        }
+        if !reduceMotion { attack = Attack(element: move.element, start: .now) }
+        try? await Task.sleep(for: .seconds(SkillEffect.duration - 0.3))
+        // If another skill was tapped, its own turn takes over from here.
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.5)) { darkness = 0 }
+        try? await Task.sleep(for: .seconds(0.6))
+        guard !Task.isCancelled else { return }
+        attack = nil
+        withAnimation { caption = nil }
+    }
+
+    private struct Attack {
+        let element: SkillElement
+        let start: Date
     }
 
     private struct Pose {

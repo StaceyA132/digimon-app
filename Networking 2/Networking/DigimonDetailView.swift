@@ -25,12 +25,13 @@ struct DigimonDetailView: View {
                     description(digimon)
                     evolutions("Evolves from", digimon.priorEvolutions, of: digimon)
                     evolutions("Evolves to", digimon.nextEvolutions, of: digimon)
-                    skills(digimon) { name in
+                    skills(digimon) { skill in
                         withAnimation(.easeOut(duration: 0.3)) { scroller.scrollTo("top", anchor: .top) }
                         Task {
                             // Let the picture scroll into view first.
                             try? await Task.sleep(for: .seconds(0.35))
-                            move = SkillMove(name: name, number: (move?.number ?? 0) + 1)
+                            let element = SkillElement(name: skill.displayName, description: skill.description)
+                            move = SkillMove(name: skill.displayName, element: element, number: (move?.number ?? 0) + 1)
                         }
                     }
                 }
@@ -128,13 +129,13 @@ struct DigimonDetailView: View {
         }
     }
 
-    @ViewBuilder private func skills(_ digimon: Digimon, use: @escaping (String) -> Void) -> some View {
+    @ViewBuilder private func skills(_ digimon: Digimon, use: @escaping (DigiSkill) -> Void) -> some View {
         if let skills = digimon.skills, !skills.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle("Skills")
                 VStack(alignment: .leading, spacing: 16) {
                     ForEach(Array(skills.enumerated()), id: \.offset) { _, skill in
-                        Button { use(skill.displayName) } label: { SkillRow(skill: skill) }
+                        Button { use(skill) } label: { SkillRow(skill: skill) }
                             .buttonStyle(.plain)
                             .accessibilityHint("Shows the Digimon using this skill")
                     }
