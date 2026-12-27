@@ -1,22 +1,15 @@
 import SwiftUI
 
-/// A skill the Digimon was asked to use. The number makes using the same skill twice count as new.
-struct SkillMove: Equatable {
-    let name: String
-    let number: Int
-}
-
 /// The big Digivice screen on a Digimon's page. The Digimon breathes, tilts with the phone,
-/// bounces when tapped, uses skills, and can evolve from the Digimon you came from.
+/// bounces when tapped, and can evolve from the Digimon you came from.
 struct DigimonStage: View {
     let imageURL: String?
     let previousImageURL: String?
-    let move: SkillMove?
     @Binding var isRevealed: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tilt = Tilt()
-    @GestureState private var drag = CGSize.zero
+    @State private var drag = CGSize.zero
 
     @State private var picture: DigimonPicture?
     @State private var failed = false
@@ -25,8 +18,6 @@ struct DigimonStage: View {
     @State private var size = 1.0
     @State private var taps = 0
     @State private var evolutions = 0
-    @State private var heat = 0.0
-    @State private var caption: String?
 
     var body: some View {
         ZStack {
@@ -37,16 +28,10 @@ struct DigimonStage: View {
         .rotation3DEffect(.degrees(tiltX * 12), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
         .rotation3DEffect(.degrees(-tiltY * 12), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
         .animation(.spring(duration: 0.4), value: drag)
-        .contentShape(.rect)
-        .onTapGesture { taps += 1 }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 12).updating($drag) { value, state, _ in state = value.translation }
-        )
+        .overlay { StageTouches(drag: $drag) { taps += 1 } }
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
         .sensoryFeedback(.success, trigger: evolutions)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: move)
         .task { await appear() }
-        .task(id: move) { await showMove() }
         .onAppear { if !reduceMotion { tilt.start() } }
         .onDisappear { tilt.stop() }
         .accessibilityHidden(true)
@@ -82,20 +67,6 @@ struct DigimonStage: View {
                 ProgressView().tint(Theme.bezel)
             }
             EvolutionLight(progress: glow)
-            Theme.orange.opacity(heat * 0.45)
-        }
-        .overlay(alignment: .bottom) {
-            if let caption {
-                Text(caption)
-                    .font(.system(.headline, design: .monospaced, weight: .bold))
-                    .foregroundStyle(Theme.screen)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Theme.bezel, in: .rect(cornerRadius: 6))
-                    .padding(10)
-                    .transition(.opacity)
-            }
         }
         .compositingGroup()
         .clipShape(.rect(cornerRadius: 16))
@@ -106,6 +77,9 @@ struct DigimonStage: View {
 
     private func digimon(_ picture: DigimonPicture) -> some View {
         drawing(picture)
+            // A new picture appears at once. Without this the old one slowly fades into it.
+            .id(ObjectIdentifier(picture.image))
+            .transition(.identity)
             .modifier(Breathing(isOn: !reduceMotion))
             .keyframeAnimator(initialValue: Pose(), trigger: taps) { view, pose in
                 view.scaleEffect(x: pose.width, y: pose.height, anchor: .bottom).offset(y: pose.y)
@@ -126,24 +100,6 @@ struct DigimonStage: View {
                     SpringKeyframe(0, duration: 0.4, spring: .bouncy)
                 }
             }
-            .keyframeAnimator(initialValue: Pose(), trigger: move) { view, pose in
-                view.scaleEffect(pose.width).offset(x: pose.x)
-            } keyframes: { _ in
-                KeyframeTrack(\.width) {
-                    CubicKeyframe(0.9, duration: 0.25)
-                    CubicKeyframe(1.18, duration: 0.15)
-                    LinearKeyframe(1.18, duration: 0.3)
-                    SpringKeyframe(1, duration: 0.4)
-                }
-                KeyframeTrack(\.x) {
-                    LinearKeyframe(0, duration: 0.35)
-                    CubicKeyframe(reduceMotion ? 0 : -9, duration: 0.07)
-                    CubicKeyframe(reduceMotion ? 0 : 9, duration: 0.07)
-                    CubicKeyframe(reduceMotion ? 0 : -6, duration: 0.07)
-                    CubicKeyframe(reduceMotion ? 0 : 6, duration: 0.07)
-                    CubicKeyframe(0, duration: 0.1)
-                }
-            }
             .scaleEffect(size)
             .rotation3DEffect(.degrees(spin), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
             // Moving further than the screen behind it is what makes it look closer to you.
@@ -162,8 +118,7 @@ struct DigimonStage: View {
                 }
                 .shadow(color: Theme.bezel.opacity(0.35), radius: 6, x: -tiltX * 12, y: 8 - tiltY * 8)
         } else {
-            // Multiply hides the white background that many pictures have.
-            image.scaledToFit().brightness(glow).blendMode(.multiply)
+            image.scaledToFit().brightness(glow)
         }
     }
 
@@ -182,7 +137,8 @@ struct DigimonStage: View {
         } else {
             picture = await next
         }
-        guard !Task.isCancelled else { return }
+        // If you left partway through, a missing picture loads again when you come back.
+        guard picture != nil || !Task.isCancelled else { return }
         failed = picture == nil
         withAnimation(.easeOut(duration: 0.3)) { isRevealed = true }
     }
@@ -191,7 +147,7 @@ struct DigimonStage: View {
         if reduceMotion {
             withAnimation(.easeInOut(duration: 0.5)) { glow = 1 }
             try? await Task.sleep(for: .seconds(0.5))
-            picture = evolved
+            await show(evolved)
             withAnimation(.easeInOut(duration: 0.5)) { glow = 0 }
             return
         }
@@ -202,7 +158,7 @@ struct DigimonStage: View {
             size = 0.75
         }
         try? await Task.sleep(for: .seconds(1.2))
-        picture = evolved
+        await show(evolved)
         evolutions += 1
         withAnimation(.easeOut(duration: 0.9)) {
             glow = 0
@@ -212,22 +168,55 @@ struct DigimonStage: View {
         try? await Task.sleep(for: .seconds(0.5))
     }
 
-    private func showMove() async {
-        guard let move else { return }
-        withAnimation(.easeOut(duration: 0.2)) { caption = move.name }
-        withAnimation(.easeIn(duration: 0.35)) { heat = 1 }
-        try? await Task.sleep(for: .seconds(0.4))
-        withAnimation(.easeOut(duration: 0.6)) { heat = 0 }
-        try? await Task.sleep(for: .seconds(1.2))
-        // If another skill was tapped, its own turn takes over the caption.
-        if !Task.isCancelled { withAnimation { caption = nil } }
+    /// Swaps the picture while the light hides it, and lets it appear before the light fades.
+    private func show(_ evolved: DigimonPicture) async {
+        picture = evolved
+        try? await Task.sleep(for: .seconds(0.05))
     }
 
     private struct Pose {
         var width = 1.0
         var height = 1.0
-        var x = 0.0
         var y = 0.0
+    }
+}
+
+/// Taps and sideways drags on the picture. Drags up and down are left alone so the page still scrolls,
+/// which SwiftUI's own drag gesture can't do.
+private struct StageTouches: UIViewRepresentable {
+    @Binding var drag: CGSize
+    let onTap: () -> Void
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.panned))
+        pan.delegate = context.coordinator
+        view.addGestureRecognizer(pan)
+        view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped)))
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.parent = self }
+
+    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var parent: StageTouches
+        init(parent: StageTouches) { self.parent = parent }
+
+        @objc func tapped() { parent.onTap() }
+
+        @objc func panned(_ pan: UIPanGestureRecognizer) {
+            let isDragging = pan.state == .began || pan.state == .changed
+            let distance = pan.translation(in: nil)
+            parent.drag = isDragging ? CGSize(width: distance.x, height: distance.y) : .zero
+        }
+
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let pan = gesture as? UIPanGestureRecognizer else { return true }
+            let speed = pan.velocity(in: nil)
+            return abs(speed.x) > abs(speed.y)
+        }
     }
 }
 
