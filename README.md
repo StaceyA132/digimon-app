@@ -12,6 +12,8 @@ An iPhone app for exploring Digimon, styled like a Digivice. Browse all 1,488 of
 - Searches by the start of a name
 - Shows each Digimon's picture, level, type, attribute and skills
 - Shows what it evolves from and to, and opens any of them with a tap
+- Plays an evolution animation: the Digimon spins into white light and comes out as the next one
+- Makes the picture breathe, bounce when you tap it and tilt when you drag it or move the phone
 - Switches the description between English and Japanese when both are available
 - Has a light and a dark theme
 - Shows a message with a Try Again button if loading fails
@@ -20,6 +22,7 @@ An iPhone app for exploring Digimon, styled like a Digivice. Browse all 1,488 of
 
 - Swift and SwiftUI
 - `async`/`await` with `URLSession` to download the data
+- Core Motion to tilt the picture with the phone
 - `Codable` to turn the API's JSON into Swift types
 
 ## Run it
@@ -44,6 +47,9 @@ Everything is in `Networking 2/Networking`:
 | `DigimonApp.swift` | Starts the app |
 | `DigimonListView.swift` | The grid of Digimon and the search |
 | `DigimonDetailView.swift` | The page for one Digimon |
+| `DigimonStage.swift` | The big animated picture and the evolution |
+| `DigimonPicture.swift` | Downloads a picture and clears its white background |
+| `Tilt.swift` | Reads how the phone is being tilted |
 | `DigimonStore.swift` | Keeps the list and loads more as you scroll |
 | `DigimonAPI.swift` | Talks to the Digimon API |
 | `File.swift` | The types that match the API's data |
