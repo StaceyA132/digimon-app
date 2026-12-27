@@ -21,17 +21,10 @@ struct DigimonListView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if filter.name.isEmpty {
-                        Text("Digimon")
-                            .font(Theme.display(34, relativeTo: .largeTitle))
-                            .foregroundStyle(.white)
-                            .accessibilityAddTraits(.isHeader)
+                    if filter.name.isEmpty, let partner {
+                        NavigationLink(value: DigimonRoute(id: partner.id)) { PartnerCard(digimon: partner) }
+                            .buttonStyle(.plain)
                             .padding(.horizontal, 16)
-                        if let partner {
-                            NavigationLink(value: DigimonRoute(id: partner.id)) { PartnerCard(digimon: partner) }
-                                .buttonStyle(.plain)
-                                .padding(.horizontal, 16)
-                        }
                     }
                     levelPicker
                     grid.padding(.horizontal, 16)
@@ -47,10 +40,18 @@ struct DigimonListView: View {
                         .allowsHitTesting(false)
                 }
             }
-            // The page has its own big title, so the bar only keeps the name for the back button.
+            // The bar shows its own big title, and keeps the plain one for the back button.
             .navigationTitle("Digimon")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .principal) { Text("").accessibilityHidden(true) } }
+            .toolbar {
+                ToolbarItem(placement: .principal) { Text("").accessibilityHidden(true) }
+                if #available(iOS 26, *) {
+                    // Without this the title gets a glass button shape behind it.
+                    ToolbarItem(placement: .topBarLeading) { title }.sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) { title }
+                }
+            }
             .searchable(text: $filter.name, prompt: "Search by name")
             .autocorrectionDisabled()
             .shellNavigationBar(Theme.shell)
@@ -69,6 +70,14 @@ struct DigimonListView: View {
             loadedFilter = filter
             await store.show(filter)
         }
+    }
+
+    private var title: some View {
+        Text("Digimon")
+            .font(Theme.display(30, relativeTo: .largeTitle))
+            .foregroundStyle(.white)
+            .fixedSize()
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var levelPicker: some View {
@@ -198,7 +207,19 @@ struct LoadErrorView: View {
 extension View {
     /// Colors the navigation bar like the shell, with white buttons and clock.
     func shellNavigationBar(_ color: Color) -> some View {
-        toolbarBackground(color, for: .navigationBar)
+        modifier(ShellNavigationBar(color: color))
+    }
+}
+
+private struct ShellNavigationBar: ViewModifier {
+    let color: Color
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        // The bar is always dark so its buttons are white. That must not change it to the dark mode blue.
+        let look = UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
+        content
+            .toolbarBackground(Color(UIColor(color).resolvedColor(with: look)), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
     }

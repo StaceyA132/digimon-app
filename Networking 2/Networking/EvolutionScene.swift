@@ -120,11 +120,13 @@ private struct EvolutionLight: View, Animatable {
             Circle().fill(Theme.screen).frame(width: 300, height: 300).opacity(1 - progress)
             PixelGrid(pixel: 8).frame(width: 300, height: 300).clipShape(.circle).opacity(1 - progress)
             ForEach(0..<3, id: \.self) { ring in
+                let step = Double(ring)
+                let color: Color = ring == 1 ? .white : Theme.orange
                 Circle()
-                    .stroke(ring == 1 ? Color.white : Theme.orange, lineWidth: 6)
+                    .stroke(color, lineWidth: 6)
                     .frame(width: 300, height: 300)
-                    .scaleEffect(1 + Double(ring) * 0.35 + (1 - progress) * 0.25 * Double(ring))
-                    .opacity(1 - Double(ring) * 0.3)
+                    .scaleEffect(1 + step * (0.35 + (1 - progress) * 0.25))
+                    .opacity(1 - step * 0.3)
             }
         }
         // Rings bigger than the phone must not make the whole scene bigger.
