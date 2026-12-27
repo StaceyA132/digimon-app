@@ -9,31 +9,16 @@ struct DigimonDetailView: View {
     @State private var failed = false
     @State private var showsJapanese = false
     @State private var isRevealed = false
-    @State private var move: SkillMove?
 
     var body: some View {
-        ScrollViewReader { scroller in
-            page(scroller)
-        }
-    }
-
-    private func page(_ scroller: ScrollViewProxy) -> some View {
         ScrollView {
             if let digimon {
                 VStack(alignment: .leading, spacing: 28) {
-                    header(digimon).id("top")
+                    header(digimon)
                     description(digimon)
                     evolutions("Evolves from", digimon.priorEvolutions, of: digimon)
                     evolutions("Evolves to", digimon.nextEvolutions, of: digimon)
-                    skills(digimon) { skill in
-                        withAnimation(.easeOut(duration: 0.3)) { scroller.scrollTo("top", anchor: .top) }
-                        Task {
-                            // Let the picture scroll into view first.
-                            try? await Task.sleep(for: .seconds(0.35))
-                            let element = SkillElement(name: skill.displayName, description: skill.description)
-                            move = SkillMove(name: skill.displayName, element: element, number: (move?.number ?? 0) + 1)
-                        }
-                    }
+                    skills(digimon)
                 }
                 .padding(.vertical, 12)
             } else if failed {
@@ -68,7 +53,6 @@ struct DigimonDetailView: View {
             DigimonStage(
                 imageURL: digimon.images?.first?.href,
                 previousImageURL: previousImageURL,
-                move: move,
                 isRevealed: $isRevealed
             )
             VStack(alignment: .leading, spacing: 6) {
@@ -129,15 +113,13 @@ struct DigimonDetailView: View {
         }
     }
 
-    @ViewBuilder private func skills(_ digimon: Digimon, use: @escaping (DigiSkill) -> Void) -> some View {
+    @ViewBuilder private func skills(_ digimon: Digimon) -> some View {
         if let skills = digimon.skills, !skills.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle("Skills")
                 VStack(alignment: .leading, spacing: 16) {
                     ForEach(Array(skills.enumerated()), id: \.offset) { _, skill in
-                        Button { use(skill) } label: { SkillRow(skill: skill) }
-                            .buttonStyle(.plain)
-                            .accessibilityHint("Shows the Digimon using this skill")
+                        SkillRow(skill: skill)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -186,18 +168,13 @@ struct SkillRow: View {
     let skill: DigiSkill
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(skill.displayName)
-                    .font(.system(.headline, design: .rounded))
-                    .foregroundStyle(Theme.ink)
-                if let text = skill.description, !text.isEmpty {
-                    Text(text).font(.subheadline).foregroundStyle(Theme.muted)
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(skill.displayName)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(Theme.ink)
+            if let text = skill.description, !text.isEmpty {
+                Text(text).font(.subheadline).foregroundStyle(Theme.muted)
             }
-            Spacer(minLength: 0)
-            Image(systemName: "bolt.fill").foregroundStyle(Theme.orange)
         }
-        .contentShape(.rect)
     }
 }

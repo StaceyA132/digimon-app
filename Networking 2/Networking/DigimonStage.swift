@@ -1,18 +1,10 @@
 import SwiftUI
 
-/// A skill the Digimon was asked to use. The number makes using the same skill twice count as new.
-struct SkillMove: Equatable {
-    let name: String
-    let element: SkillElement
-    let number: Int
-}
-
 /// The big Digivice screen on a Digimon's page. The Digimon breathes, tilts with the phone,
-/// bounces when tapped, uses skills, and can evolve from the Digimon you came from.
+/// bounces when tapped, and can evolve from the Digimon you came from.
 struct DigimonStage: View {
     let imageURL: String?
     let previousImageURL: String?
-    let move: SkillMove?
     @Binding var isRevealed: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -26,20 +18,11 @@ struct DigimonStage: View {
     @State private var size = 1.0
     @State private var taps = 0
     @State private var evolutions = 0
-    @State private var darkness = 0.0
-    @State private var attack: Attack?
-    @State private var caption: String?
 
     var body: some View {
         ZStack {
             screen
             if let picture, picture.isCutOut { digimon(picture).padding(4) }
-            if let attack {
-                SkillEffect(element: attack.element, start: attack.start)
-                    .clipShape(.rect(cornerRadius: 16))
-                    .padding(12)
-            }
-            if let caption { skillName(caption) }
         }
         .frame(height: 304)
         .rotation3DEffect(.degrees(tiltX * 12), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
@@ -52,9 +35,7 @@ struct DigimonStage: View {
         )
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
         .sensoryFeedback(.success, trigger: evolutions)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: move)
         .task { await appear() }
-        .task(id: move) { await showMove() }
         .onAppear { if !reduceMotion { tilt.start() } }
         .onDisappear { tilt.stop() }
         .accessibilityHidden(true)
@@ -90,27 +71,12 @@ struct DigimonStage: View {
                 ProgressView().tint(Theme.bezel)
             }
             EvolutionLight(progress: glow)
-            // The screen goes dark during a skill, so the attack stands out.
-            Color(hex: 0x0A1020).opacity(darkness * 0.8)
         }
         .compositingGroup()
         .clipShape(.rect(cornerRadius: 16))
         .padding(12)
         .background(Theme.bezel, in: .rect(cornerRadius: 28))
         .environment(\.colorScheme, .light)
-    }
-
-    private func skillName(_ name: String) -> some View {
-        Text(name)
-            .font(.system(.headline, design: .monospaced, weight: .bold))
-            .foregroundStyle(Theme.screen)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Theme.bezel, in: .rect(cornerRadius: 6))
-            .padding(22)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .transition(.opacity)
     }
 
     private func digimon(_ picture: DigimonPicture) -> some View {
@@ -133,24 +99,6 @@ struct DigimonStage: View {
                     CubicKeyframe(0, duration: 0.12)
                     CubicKeyframe(-26, duration: 0.18)
                     SpringKeyframe(0, duration: 0.4, spring: .bouncy)
-                }
-            }
-            .keyframeAnimator(initialValue: Pose(), trigger: move) { view, pose in
-                view.scaleEffect(pose.width).offset(x: pose.x)
-            } keyframes: { _ in
-                KeyframeTrack(\.width) {
-                    CubicKeyframe(0.85, duration: SkillEffect.chargeTime)
-                    CubicKeyframe(1.25, duration: 0.12)
-                    LinearKeyframe(1.25, duration: 0.35)
-                    SpringKeyframe(1, duration: 0.5)
-                }
-                KeyframeTrack(\.x) {
-                    LinearKeyframe(0, duration: SkillEffect.chargeTime)
-                    CubicKeyframe(reduceMotion ? 0 : -9, duration: 0.07)
-                    CubicKeyframe(reduceMotion ? 0 : 9, duration: 0.07)
-                    CubicKeyframe(reduceMotion ? 0 : -6, duration: 0.07)
-                    CubicKeyframe(reduceMotion ? 0 : 6, duration: 0.07)
-                    CubicKeyframe(0, duration: 0.1)
                 }
             }
             .scaleEffect(size)
@@ -221,33 +169,9 @@ struct DigimonStage: View {
         try? await Task.sleep(for: .seconds(0.5))
     }
 
-    private func showMove() async {
-        guard let move else { return }
-        attack = nil
-        withAnimation(.easeOut(duration: 0.2)) {
-            caption = move.name
-            darkness = 1
-        }
-        if !reduceMotion { attack = Attack(element: move.element, start: .now) }
-        try? await Task.sleep(for: .seconds(SkillEffect.duration - 0.3))
-        // If another skill was tapped, its own turn takes over from here.
-        guard !Task.isCancelled else { return }
-        withAnimation(.easeOut(duration: 0.5)) { darkness = 0 }
-        try? await Task.sleep(for: .seconds(0.6))
-        guard !Task.isCancelled else { return }
-        attack = nil
-        withAnimation { caption = nil }
-    }
-
-    private struct Attack {
-        let element: SkillElement
-        let start: Date
-    }
-
     private struct Pose {
         var width = 1.0
         var height = 1.0
-        var x = 0.0
         var y = 0.0
     }
 }
