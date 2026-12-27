@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// A downloaded picture, and whether its background is see-through.
@@ -5,6 +6,11 @@ struct DigimonPicture {
     let image: UIImage
     /// Pictures with a see-through background can pop out of the screen.
     let isCutOut: Bool
+
+    /// Some Digimon only have a tiny picture. It stays inside the screen, with crisp pixels instead of a blur.
+    var isTiny: Bool { max(image.size.width, image.size.height) * image.scale < 160 }
+    var popsOut: Bool { isCutOut && !isTiny }
+    var resizing: Image.Interpolation { isTiny ? .none : .high }
 
     static func load(_ address: String?) async -> DigimonPicture? {
         guard let address, let url = URL(string: address),

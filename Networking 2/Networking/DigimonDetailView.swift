@@ -1,74 +1,100 @@
 import SwiftUI
 
-/// The page for one Digimon.
+/// The page for one Digimon. The whole page takes the color of its attribute.
 struct DigimonDetailView: View {
-    let id: Int
-    let previousImageURL: String?
+    let route: DigimonRoute
 
     @State private var digimon: Digimon?
     @State private var failed = false
     @State private var showsJapanese = false
-    @State private var isRevealed = false
+    @State private var isEvolving: Bool
+
+    init(route: DigimonRoute) {
+        self.route = route
+        _isEvolving = State(initialValue: route.evolution != nil)
+    }
+
+    private var shell: Color {
+        Theme.shell(forAttribute: digimon?.attributes?.first?.attribute)
+    }
 
     var body: some View {
         ScrollView {
             if let digimon {
-                VStack(alignment: .leading, spacing: 28) {
-                    header(digimon)
-                    description(digimon)
-                    evolutions("Evolves from", digimon.priorEvolutions, of: digimon)
-                    evolutions("Evolves to", digimon.nextEvolutions, of: digimon)
-                    skills(digimon)
+                VStack(spacing: 24) {
+                    header(digimon).padding(.horizontal, 20)
+                    sheet(digimon)
                 }
-                .padding(.vertical, 12)
+                .padding(.top, 4)
             } else if failed {
-                LoadErrorView { await load() }
+                LoadErrorView { await load() }.padding(.top, 60)
             } else {
-                ProgressView().padding(80).frame(maxWidth: .infinity)
+                ProgressView().tint(.white).padding(80).frame(maxWidth: .infinity)
             }
         }
-        .contentMargins(.horizontal, 20, for: .scrollContent)
-        .background(Theme.shell)
+        .background(shell)
         .navigationTitle(digimon?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("").accessibilityHidden(true) } }
+        .shellNavigationBar(shell)
+        .toolbar(isEvolving ? .hidden : .visible, for: .navigationBar)
+        .overlay {
+            if isEvolving, let evolution = route.evolution {
+                EvolutionScene(evolution: evolution) {
+                    withAnimation(.easeOut(duration: 0.4)) { isEvolving = false }
+                }
+                .transition(.opacity)
+            }
+        }
         .task { if digimon == nil { await load() } }
     }
 
     private func load() async {
         failed = false
         do {
-            digimon = try await DigimonAPI.digimon(id: id)
+            let loaded = try await DigimonAPI.digimon(id: route.id)
+            withAnimation(.easeOut(duration: 0.3)) { digimon = loaded }
         } catch {
             if !Task.isCancelled { failed = true }
         }
     }
 
-    // MARK: - Sections
+    // MARK: - On the shell
 
     private func header(_ digimon: Digimon) -> some View {
-        let attribute = digimon.attributes?.first?.attribute
-        let facts = [digimon.levels?.first?.level, digimon.types?.first?.type]
+        let facts = [digimon.levels?.first?.level, digimon.types?.first?.type, digimon.attributes?.first?.attribute]
             .compactMap { $0 }.filter { !$0.isEmpty }
-        return VStack(alignment: .leading, spacing: 16) {
-            DigimonStage(
-                imageURL: digimon.images?.first?.href,
-                previousImageURL: previousImageURL,
-                isRevealed: $isRevealed
-            )
-            VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(digimon.name)
-                    .font(.system(.largeTitle, design: .rounded, weight: .heavy))
-                    .foregroundStyle(Theme.ink)
+                    .font(Theme.display(38, relativeTo: .largeTitle))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .accessibilityAddTraits(.isHeader)
                 Text(facts.isEmpty ? "Unknown level" : facts.joined(separator: ", "))
-                    .font(.system(.body, design: .rounded))
-                    .foregroundStyle(Theme.muted)
-                if let attribute, !attribute.isEmpty {
-                    Label(attribute, systemImage: "shield.fill")
-                        .font(.system(.body, design: .rounded, weight: .semibold))
-                        .foregroundStyle(Theme.color(forAttribute: attribute))
-                }
+                    .font(.system(.body, design: .rounded, weight: .bold))
             }
-            .opacity(isRevealed ? 1 : 0)
+            .foregroundStyle(.white)
+            DigimonStage(imageURL: digimon.images?.first?.href)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - On the sheet
+
+    private func sheet(_ digimon: Digimon) -> some View {
+        VStack(alignment: .leading, spacing: 28) {
+            description(digimon).padding(.horizontal, 20)
+            EvolutionLine(digimon: digimon)
+            skills(digimon).padding(.horizontal, 20)
+        }
+        .padding(.vertical, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            // Reaches far below the page, so the shell never shows under the sheet.
+            UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30)
+                .fill(Theme.sheet)
+                .padding(.bottom, -1000)
         }
     }
 
@@ -87,29 +113,6 @@ struct DigimonDetailView: View {
                 .foregroundStyle(Theme.ink)
                 .lineSpacing(4)
                 .textSelection(.enabled)
-        }
-    }
-
-    @ViewBuilder private func evolutions(_ title: String, _ list: [MiniDigi]?, of digimon: Digimon) -> some View {
-        if let list, !list.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionTitle(title)
-                ScrollView(.horizontal) {
-                    LazyHStack(alignment: .top, spacing: 12) {
-                        ForEach(Array(list.enumerated()), id: \.offset) { _, evolution in
-                            if let id = evolution.id {
-                                let route = DigimonRoute(id: id, previousImageURL: digimon.images?.first?.href)
-                                NavigationLink(value: route) { EvolutionTile(evolution: evolution) }
-                                    .buttonStyle(.plain)
-                            } else {
-                                EvolutionTile(evolution: evolution)
-                            }
-                        }
-                    }
-                }
-                .scrollIndicators(.hidden)
-                .scrollClipDisabled()
-            }
         }
     }
 
@@ -136,31 +139,74 @@ struct SectionTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.system(.title2, design: .rounded, weight: .bold))
+            .font(Theme.display(21, relativeTo: .title2))
             .foregroundStyle(Theme.ink)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-struct EvolutionTile: View {
-    let evolution: MiniDigi
+/// One row that runs from what a Digimon was, through itself, to what it can become.
+struct EvolutionLine: View {
+    let digimon: Digimon
 
     var body: some View {
-        VStack(spacing: 6) {
-            DigiviceScreen(imageURL: evolution.image)
-                .frame(width: 92, height: 92)
-                .clipShape(.rect(cornerRadius: 10))
-                .padding(5)
-                .background(Theme.bezel, in: .rect(cornerRadius: 15))
-            Text(evolution.digimon ?? "Unknown")
-                .font(.system(.footnote, design: .rounded, weight: .semibold))
-                .foregroundStyle(Theme.ink)
-                .multilineTextAlignment(.center)
-                // The first tile sets the row's height, so every tile keeps room for two lines.
-                .lineLimit(2, reservesSpace: true)
+        let before = digimon.priorEvolutions ?? []
+        let after = digimon.nextEvolutions ?? []
+        if !before.isEmpty || !after.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    SectionTitle("Evolution line")
+                    Text("Earlier forms are on the left, later forms on the right. Tap one to evolve.")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.muted)
+                }
+                .padding(.horizontal, 20)
+                ScrollViewReader { scroller in
+                    ScrollView(.horizontal) {
+                        LazyHStack(alignment: .top, spacing: 10) {
+                            ForEach(Array(before.enumerated()), id: \.offset) { index, evolution in
+                                tile(evolution).id("before \(index)")
+                            }
+                            if !before.isEmpty { arrow }
+                            DigimonTile(
+                                name: digimon.name, imageURL: digimon.images?.first?.href,
+                                textColor: Theme.ink, frameColor: Theme.orange
+                            )
+                            .frame(width: 96)
+                            .id("now")
+                            if !after.isEmpty { arrow }
+                            ForEach(Array(after.enumerated()), id: \.offset) { index, evolution in
+                                tile(evolution).id("after \(index)")
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                    }
+                    .scrollIndicators(.hidden)
+                    .onAppear { scroller.scrollTo("now", anchor: .center) }
+                }
+            }
         }
-        .frame(width: 102)
-        .accessibilityElement(children: .combine)
+    }
+
+    private var arrow: some View {
+        Image(systemName: "arrowtriangle.right.fill")
+            .foregroundStyle(Theme.orange)
+            .frame(height: 96)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func tile(_ next: MiniDigi) -> some View {
+        let name = next.digimon ?? "Unknown"
+        let tile = DigimonTile(name: name, imageURL: next.image, textColor: Theme.ink).frame(width: 96)
+        if let id = next.id {
+            NavigationLink(value: DigimonRoute(id: id, evolution: Evolution(
+                fromName: digimon.name, fromImageURL: digimon.images?.first?.href,
+                toName: name, toImageURL: next.image
+            ))) { tile }
+                .buttonStyle(.plain)
+        } else {
+            tile
+        }
     }
 }
 

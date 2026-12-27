@@ -19,6 +19,10 @@
 		D16100162F1A000000754C03 /* Tilt.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100062F1A000000754C03 /* Tilt.swift */; };
 		D16100172F1A000000754C03 /* DigimonPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100072F1A000000754C03 /* DigimonPicture.swift */; };
 		D16100182F1A000000754C03 /* DigimonStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16100082F1A000000754C03 /* DigimonStage.swift */; };
+		D161001A2F1A000000754C03 /* OpeningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D161000A2F1A000000754C03 /* OpeningView.swift */; };
+		D161001B2F1A000000754C03 /* EvolutionScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D161000B2F1A000000754C03 /* EvolutionScene.swift */; };
+		D161001C2F1A000000754C03 /* DelaGothicOne-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D161000C2F1A000000754C03 /* DelaGothicOne-Regular.ttf */; };
+		D161001D2F1A000000754C03 /* DotGothic16-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D161000D2F1A000000754C03 /* DotGothic16-Regular.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +40,10 @@
 		D16100062F1A000000754C03 /* Tilt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tilt.swift; sourceTree = "<group>"; };
 		D16100072F1A000000754C03 /* DigimonPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonPicture.swift; sourceTree = "<group>"; };
 		D16100082F1A000000754C03 /* DigimonStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigimonStage.swift; sourceTree = "<group>"; };
+		D161000A2F1A000000754C03 /* OpeningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OpeningView.swift"; sourceTree = "<group>"; };
+		D161000B2F1A000000754C03 /* EvolutionScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EvolutionScene.swift"; sourceTree = "<group>"; };
+		D161000C2F1A000000754C03 /* DelaGothicOne-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "DelaGothicOne-Regular.ttf"; path = "Fonts/DelaGothicOne-Regular.ttf"; sourceTree = "<group>"; };
+		D161000D2F1A000000754C03 /* DotGothic16-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "DotGothic16-Regular.ttf"; path = "Fonts/DotGothic16-Regular.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +85,10 @@
 				D16100062F1A000000754C03 /* Tilt.swift */,
 				D16100072F1A000000754C03 /* DigimonPicture.swift */,
 				D16100082F1A000000754C03 /* DigimonStage.swift */,
+				D161000A2F1A000000754C03 /* OpeningView.swift */,
+				D161000B2F1A000000754C03 /* EvolutionScene.swift */,
+				D161000C2F1A000000754C03 /* DelaGothicOne-Regular.ttf */,
+				D161000D2F1A000000754C03 /* DotGothic16-Regular.ttf */,
 				04BFB06A2BA8957500754C03 /* Assets.xcassets */,
 				04BFB06C2BA8957500754C03 /* LaunchScreen.storyboard */,
 				04BFB06F2BA8957500754C03 /* Info.plist */,
@@ -144,6 +156,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				04BFB06E2BA8957500754C03 /* LaunchScreen.storyboard in Resources */,
+				D161001C2F1A000000754C03 /* DelaGothicOne-Regular.ttf in Resources */,
+				D161001D2F1A000000754C03 /* DotGothic16-Regular.ttf in Resources */,
 				04BFB06B2BA8957500754C03 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -164,6 +178,8 @@
 				D16100162F1A000000754C03 /* Tilt.swift in Sources */,
 				D16100172F1A000000754C03 /* DigimonPicture.swift in Sources */,
 				D16100182F1A000000754C03 /* DigimonStage.swift in Sources */,
+				D161001A2F1A000000754C03 /* OpeningView.swift in Sources */,
+				D161001B2F1A000000754C03 /* EvolutionScene.swift in Sources */,
 				04BFB0762BA89CE900754C03 /* File.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

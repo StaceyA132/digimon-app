@@ -3,25 +3,38 @@ import UIKit
 
 /// Colors and shapes borrowed from a Digivice: a blue shell, orange buttons and a pale green screen.
 enum Theme {
-    static let shell = adaptive(light: 0xDCE6F2, dark: 0x0B1526)
-    static let panel = adaptive(light: 0xFFFFFF, dark: 0x16243B)
+    static let cobalt = Color(hex: 0x1D4FD7)
+    static let shell = adaptive(light: 0x1D4FD7, dark: 0x173A9E)
+    static let sheet = adaptive(light: 0xF5F7FB, dark: 0x0F1A2E)
+    static let panel = adaptive(light: 0xFFFFFF, dark: 0x1B2A45)
     static let ink = adaptive(light: 0x14233A, dark: 0xEAF1FB)
     static let muted = adaptive(light: 0x52637C, dark: 0x9DB0CB)
-    static let blue = adaptive(light: 0x1C5FB8, dark: 0x6FB0FF)
+    static let night = Color(hex: 0x0C1838)
     static let orange = Color(hex: 0xF58A1F)
+    static let orangeEdge = Color(hex: 0xC96A0C)
     static let bezel = Color(hex: 0x1B2C47)
     // The screen stays pale in dark mode, like the real toy.
     static let screen = Color(hex: 0xD3DFC4)
     static let screenLine = Color(hex: 0xB9C8A8)
 
-    /// Each Digimon attribute gets its own color.
-    static func color(forAttribute attribute: String?) -> Color {
+    /// A Digimon's page takes the color of its attribute. White text is readable on all of them.
+    static func shell(forAttribute attribute: String?) -> Color {
         switch attribute?.lowercased() {
-        case "vaccine": adaptive(light: 0x1C5FB8, dark: 0x6FB0FF)
-        case "data": adaptive(light: 0x1B7A4B, dark: 0x62D197)
-        case "virus": adaptive(light: 0x8A2FA8, dark: 0xD48BEE)
-        default: adaptive(light: 0xA85208, dark: 0xFFAE5C)
+        case nil, "", "vaccine": shell
+        case "data": adaptive(light: 0x14804A, dark: 0x0F5C36)
+        case "virus": adaptive(light: 0x7A2AA5, dark: 0x571D78)
+        default: adaptive(light: 0xA85208, dark: 0x7A3B06)
         }
+    }
+
+    /// The chunky font for names and titles.
+    static func display(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        .custom("DelaGothicOne-Regular", size: size, relativeTo: style)
+    }
+
+    /// The pixel font for words that belong on a Digivice.
+    static func pixel(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        .custom("DotGothic16-Regular", size: size, relativeTo: style)
     }
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
