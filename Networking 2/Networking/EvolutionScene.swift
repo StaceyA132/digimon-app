@@ -59,7 +59,7 @@ struct EvolutionScene: View {
     }
 
     @ViewBuilder private func drawing(_ picture: DigimonPicture) -> some View {
-        let image = Image(uiImage: picture.image).resizable()
+        let image = Image(uiImage: picture.image).resizable().interpolation(picture.resizing)
         if picture.isCutOut {
             image.scaledToFit().overlay {
                 // A white shape of the Digimon, like the evolution scenes in the show.

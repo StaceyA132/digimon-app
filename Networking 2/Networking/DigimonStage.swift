@@ -16,7 +16,7 @@ struct DigimonStage: View {
     var body: some View {
         ZStack {
             screen
-            if let picture, picture.isCutOut { digimon(picture).padding(4) }
+            if let picture, picture.popsOut { digimon(picture).padding(4) }
         }
         .frame(height: 304)
         .rotation3DEffect(.degrees(tiltX * 12), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
@@ -51,7 +51,7 @@ struct DigimonStage: View {
                 .offset(x: -tiltX * 10, y: 118)
                 .opacity(picture == nil ? 0 : 1)
             if let picture {
-                if !picture.isCutOut { digimon(picture).padding(14) }
+                if !picture.popsOut { digimon(picture).padding(14) }
             } else if failed {
                 Image(systemName: "questionmark")
                     .font(.largeTitle.bold())
@@ -94,8 +94,8 @@ struct DigimonStage: View {
     }
 
     @ViewBuilder private func drawing(_ picture: DigimonPicture) -> some View {
-        let image = Image(uiImage: picture.image).resizable()
-        if picture.isCutOut {
+        let image = Image(uiImage: picture.image).resizable().interpolation(picture.resizing)
+        if picture.popsOut {
             image.scaledToFit()
                 .shadow(color: Theme.bezel.opacity(0.35), radius: 6, x: -tiltX * 12, y: 8 - tiltY * 8)
         } else {

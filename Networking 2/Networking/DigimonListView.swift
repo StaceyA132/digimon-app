@@ -179,6 +179,7 @@ struct DigimonTile: View {
                 .foregroundStyle(textColor)
                 .multilineTextAlignment(.center)
                 .lineLimit(2, reservesSpace: true)
+                .minimumScaleFactor(0.75)
         }
         .accessibilityElement(children: .combine)
     }
