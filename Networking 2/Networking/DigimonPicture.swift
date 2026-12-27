@@ -10,7 +10,29 @@ struct DigimonPicture {
         guard let address, let url = URL(string: address),
               let (data, _) = try? await URLSession.shared.data(from: url),
               let image = UIImage(data: data) else { return nil }
-        return DigimonPicture(image: image, isCutOut: hasClearCorners(image))
+        if hasClearCorners(image) { return DigimonPicture(image: image, isCutOut: true) }
+        return DigimonPicture(image: withoutWhite(image) ?? image, isCutOut: false)
+    }
+
+    /// Makes white see-through, and pale colors partly see-through, so the screen shows behind the Digimon.
+    private static func withoutWhite(_ image: UIImage) -> UIImage? {
+        guard let source = image.cgImage,
+              let context = CGContext(
+                data: nil, width: source.width, height: source.height, bitsPerComponent: 8, bytesPerRow: source.width * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else { return nil }
+        let area = CGRect(x: 0, y: 0, width: source.width, height: source.height)
+        context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+        context.fill(area)
+        context.draw(source, in: area)
+        guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+        for start in stride(from: 0, to: source.width * source.height * 4, by: 4) {
+            let white = min(pixels[start], pixels[start + 1], pixels[start + 2])
+            for channel in 0..<3 { pixels[start + channel] -= white }
+            pixels[start + 3] = 255 - white
+        }
+        return context.makeImage().map { UIImage(cgImage: $0) }
     }
 
     /// Shrinks the picture to 16 by 16 and checks that all four corners are see-through.
