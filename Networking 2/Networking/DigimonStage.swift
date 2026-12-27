@@ -1,11 +1,9 @@
 import SwiftUI
 
 /// The big Digivice screen on a Digimon's page. The Digimon breathes, tilts with the phone,
-/// bounces when tapped, and can evolve from the Digimon you came from.
+/// and bounces when tapped.
 struct DigimonStage: View {
     let imageURL: String?
-    let previousImageURL: String?
-    @Binding var isRevealed: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tilt = Tilt()
@@ -13,11 +11,7 @@ struct DigimonStage: View {
 
     @State private var picture: DigimonPicture?
     @State private var failed = false
-    @State private var glow = 0.0
-    @State private var spin = 0.0
-    @State private var size = 1.0
     @State private var taps = 0
-    @State private var evolutions = 0
 
     var body: some View {
         ZStack {
@@ -30,7 +24,6 @@ struct DigimonStage: View {
         .animation(.spring(duration: 0.4), value: drag)
         .overlay { StageTouches(drag: $drag) { taps += 1 } }
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
-        .sensoryFeedback(.success, trigger: evolutions)
         .task { await appear() }
         .onAppear { if !reduceMotion { tilt.start() } }
         .onDisappear { tilt.stop() }
@@ -52,7 +45,7 @@ struct DigimonStage: View {
             Theme.screen
             PixelGrid(pixel: 8)
             Ellipse()
-                .fill(Theme.bezel.opacity(0.28 * (1 - glow)))
+                .fill(Theme.bezel.opacity(0.28))
                 .frame(width: 170, height: 22)
                 .blur(radius: 6)
                 .offset(x: -tiltX * 10, y: 118)
@@ -66,7 +59,6 @@ struct DigimonStage: View {
             } else {
                 ProgressView().tint(Theme.bezel)
             }
-            EvolutionLight(progress: glow)
         }
         .compositingGroup()
         .clipShape(.rect(cornerRadius: 16))
@@ -77,9 +69,6 @@ struct DigimonStage: View {
 
     private func digimon(_ picture: DigimonPicture) -> some View {
         drawing(picture)
-            // A new picture appears at once. Without this the old one slowly fades into it.
-            .id(ObjectIdentifier(picture.image))
-            .transition(.identity)
             .modifier(Breathing(isOn: !reduceMotion))
             .keyframeAnimator(initialValue: Pose(), trigger: taps) { view, pose in
                 view.scaleEffect(x: pose.width, y: pose.height, anchor: .bottom).offset(y: pose.y)
@@ -100,8 +89,6 @@ struct DigimonStage: View {
                     SpringKeyframe(0, duration: 0.4, spring: .bouncy)
                 }
             }
-            .scaleEffect(size)
-            .rotation3DEffect(.degrees(spin), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
             // Moving further than the screen behind it is what makes it look closer to you.
             .offset(x: tiltX * 16, y: tiltY * 16)
     }
@@ -110,68 +97,18 @@ struct DigimonStage: View {
         let image = Image(uiImage: picture.image).resizable()
         if picture.isCutOut {
             image.scaledToFit()
-                .overlay {
-                    // A white shape of the Digimon, like the evolution scenes in the show.
-                    image.renderingMode(.template).scaledToFit()
-                        .foregroundStyle(.white)
-                        .opacity(glow)
-                }
                 .shadow(color: Theme.bezel.opacity(0.35), radius: 6, x: -tiltX * 12, y: 8 - tiltY * 8)
         } else {
-            image.scaledToFit().brightness(glow)
+            image.scaledToFit()
         }
     }
-
-    // MARK: - Animations
 
     private func appear() async {
         guard picture == nil else { return }
-        async let next = DigimonPicture.load(imageURL)
-        if let previousImageURL, let previous = await DigimonPicture.load(previousImageURL) {
-            picture = previous
-            if let evolved = await next {
-                await evolve(into: evolved)
-            } else {
-                picture = nil
-            }
-        } else {
-            picture = await next
-        }
+        picture = await DigimonPicture.load(imageURL)
         // If you left partway through, a missing picture loads again when you come back.
         guard picture != nil || !Task.isCancelled else { return }
         failed = picture == nil
-        withAnimation(.easeOut(duration: 0.3)) { isRevealed = true }
-    }
-
-    private func evolve(into evolved: DigimonPicture) async {
-        if reduceMotion {
-            withAnimation(.easeInOut(duration: 0.5)) { glow = 1 }
-            try? await Task.sleep(for: .seconds(0.5))
-            await show(evolved)
-            withAnimation(.easeInOut(duration: 0.5)) { glow = 0 }
-            return
-        }
-        try? await Task.sleep(for: .seconds(0.45))
-        withAnimation(.easeIn(duration: 1.2)) {
-            glow = 1
-            spin = 1080
-            size = 0.75
-        }
-        try? await Task.sleep(for: .seconds(1.2))
-        await show(evolved)
-        evolutions += 1
-        withAnimation(.easeOut(duration: 0.9)) {
-            glow = 0
-            spin = 1440
-        }
-        withAnimation(.spring(duration: 0.9, bounce: 0.5)) { size = 1 }
-        try? await Task.sleep(for: .seconds(0.5))
-    }
-
-    /// Swaps the picture while the light hides it, and lets it appear before the light fades.
-    private func show(_ evolved: DigimonPicture) async {
-        picture = evolved
-        try? await Task.sleep(for: .seconds(0.05))
     }
 
     private struct Pose {
@@ -232,33 +169,5 @@ private struct Breathing: ViewModifier {
         } else {
             content
         }
-    }
-}
-
-/// Light that fills the screen, with rings closing in, while a Digimon evolves.
-private struct EvolutionLight: View, Animatable {
-    var progress: Double
-
-    var animatableData: Double {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    var body: some View {
-        ZStack {
-            RadialGradient(
-                colors: [.white, .white.opacity(0)],
-                center: .center, startRadius: 0, endRadius: 40 + 260 * progress
-            )
-            .opacity(progress)
-            ForEach(0..<3, id: \.self) { ring in
-                Circle()
-                    .stroke(ring.isMultiple(of: 2) ? Theme.orange : Color(hex: 0x1C5FB8), lineWidth: 5)
-                    .frame(width: 120, height: 120)
-                    .scaleEffect(3.2 - 2.6 * progress + Double(ring) * 0.45)
-                    .opacity(progress * 0.9)
-            }
-        }
-        .allowsHitTesting(false)
     }
 }
